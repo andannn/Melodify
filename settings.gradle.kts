@@ -15,6 +15,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "Melodify"
 include(":android-app")
+include(":quest-app")
+include(":quest-ui")
 
 include(":mobile-ui:common")
 include(":mobile-ui:app")
