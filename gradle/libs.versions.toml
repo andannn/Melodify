@@ -43,6 +43,7 @@ nav3Runtime = "1.1.5"
 navigationevent = "1.1.0"
 expresso = "3.7.0"
 popuphost = "1.0.2"
+metaSpatialSdk = "0.15.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCore" }
@@ -113,6 +114,10 @@ androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchm
 androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 retainedmodel = { group = "io.github.andannn", name = "retainedmodel", version.ref = "retainedmodel" }
 popuphost = { group = "io.github.andannn", name = "popuphost", version.ref = "popuphost" }
+meta-spatial-sdk = { group = "com.meta.spatial", name = "meta-spatial-sdk", version.ref = "metaSpatialSdk" }
+meta-spatial-sdk-toolkit = { group = "com.meta.spatial", name = "meta-spatial-sdk-toolkit", version.ref = "metaSpatialSdk" }
+meta-spatial-sdk-vr = { group = "com.meta.spatial", name = "meta-spatial-sdk-vr", version.ref = "metaSpatialSdk" }
+meta-spatial-sdk-compose = { group = "com.meta.spatial", name = "meta-spatial-sdk-compose", version.ref = "metaSpatialSdk" }
 
 # dependecy in build-logic
 composeCompiler-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
@@ -132,3 +137,4 @@ serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref 
 room3 = { id = "androidx.room3", version.ref = "androidxRoom3" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+meta-spatial-plugin = { id = "com.meta.spatial.plugin", version.ref = "metaSpatialSdk" }
