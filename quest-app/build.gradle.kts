@@ -67,6 +67,8 @@ dependencies {
     implementation(project(":shared:domain:impl"))
     implementation(project(":shared:syncer:impl"))
     implementation(project(":shared:platform"))
+    implementation(project(":shared:util:volume"))
+    implementation(project(":shared:util:media-delete"))
     implementation(project(":shared:player:impl-android"))
 
     implementation(libs.jetbrains.compose.material3)

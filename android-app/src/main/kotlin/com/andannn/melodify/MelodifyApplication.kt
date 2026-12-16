@@ -5,10 +5,10 @@
 package com.andannn.melodify
 
 import android.app.Application
+import com.andannn.melodify.util.mediadelete.AndroidMediaFileDeleteHelper
 import com.andannn.melodify.core.data.domainImplModule
 import com.andannn.melodify.core.syncer.di.syncerModule
 import com.andannn.melodify.domain.MediaFileDeleteHelper
-import com.andannn.melodify.util.MediaFileDeleteHelperImpl
 import com.andannn.melodify.util.volumn.AndroidVolumeController
 import com.andannn.melodify.util.volumn.VolumeController
 import io.github.aakira.napier.DebugAntilog
@@ -45,7 +45,7 @@ class MelodifyApplication : Application() {
 
 private val extraModule =
     module {
-        singleOf(::MediaFileDeleteHelperImpl).bind(MediaFileDeleteHelper::class)
+        singleOf(::AndroidMediaFileDeleteHelper).bind(MediaFileDeleteHelper::class)
         singleOf(::AndroidVolumeController).bind(VolumeController::class)
         viewModelOf(::MainActivityViewModel)
     }

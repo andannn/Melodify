@@ -29,6 +29,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.andannn.melodify.util.mediadelete.AndroidMediaFileDeleteHelper
 import com.andannn.melodify.core.syncer.MediaLibrarySyncRepository
 import com.andannn.melodify.core.syncer.SyncJobService
 import com.andannn.melodify.core.syncer.SyncWorkHelper
@@ -45,7 +46,6 @@ import com.andannn.melodify.ui.player.LocalPlayerStateHolder
 import com.andannn.melodify.ui.player.PipPlayer
 import com.andannn.melodify.ui.player.PlayerStateHolder
 import com.andannn.melodify.util.ConnectFailedAlertDialog
-import com.andannn.melodify.util.MediaFileDeleteHelperImpl
 import com.andannn.melodify.util.PipParamUpdateEffect
 import com.andannn.melodify.util.brightness.AndroidBrightnessController
 import com.andannn.melodify.util.brightness.LocalBrightnessController
@@ -74,8 +74,8 @@ class MainActivity : ComponentActivity() {
     private val syncWorkHelper: SyncWorkHelper by inject()
     private val syncer: MediaLibrarySyncRepository by inject()
 
-    private val deleteHelper: MediaFileDeleteHelperImpl
-        get() = mediaFileDeleteHelper as MediaFileDeleteHelperImpl
+    private val deleteHelper: AndroidMediaFileDeleteHelper
+        get() = mediaFileDeleteHelper as AndroidMediaFileDeleteHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -91,9 +91,13 @@ class MainActivity : ComponentActivity() {
             registerForActivityResult(
                 contract = ActivityResultContracts.StartIntentSenderForResult(),
             ) { result ->
-                deleteHelper.onResult(result)
+                deleteHelper.onResult(result.resultCode)
             }
-        deleteHelper.intentSenderLauncher = deleteIntentSenderLauncher
+        deleteHelper.launchDeleteRequest = { intentSender ->
+            deleteIntentSenderLauncher.launch(
+                IntentSenderRequest.Builder(intentSender).build(),
+            )
+        }
 
         var uiState by mutableStateOf<MainUiState>(MainUiState.Init)
 
@@ -199,7 +203,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        deleteHelper.intentSenderLauncher = null
+        deleteHelper.launchDeleteRequest = null
     }
 
     private suspend fun syncIfNeeded() {
