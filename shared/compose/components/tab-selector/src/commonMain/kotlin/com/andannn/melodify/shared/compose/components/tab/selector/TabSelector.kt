@@ -2,7 +2,7 @@
  * Copyright 2025, the Melodify project contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.andannn.melodify.ui.routes.home.tab
+package com.andannn.melodify.shared.compose.components.tab.selector
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +27,7 @@ import com.andannn.melodify.domain.model.PlayListItemModel
 import com.andannn.melodify.domain.model.TabKind
 import com.andannn.melodify.domain.model.VideoBucketModel
 import com.andannn.melodify.shared.compose.common.LocalRepository
+import com.andannn.melodify.shared.compose.common.Presenter
 import com.andannn.melodify.shared.compose.common.RetainedPresenter
 import com.andannn.melodify.shared.compose.common.retainPresenter
 import com.andannn.melodify.shared.compose.common.stateInRetainedModel
@@ -49,7 +50,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun TabSelector(
+fun TabSelector(
     modifier: Modifier = Modifier,
     state: TabSelectorState,
 ) {
@@ -89,7 +90,7 @@ internal fun TabSelector(
     }
 }
 
-internal enum class TabSelectorKind {
+enum class TabSelectorKind {
     // Contains All Video and All Audio tab.
     PRESET,
     ALBUM,
@@ -100,36 +101,36 @@ internal enum class TabSelectorKind {
 }
 
 @Composable
-internal fun retainTabSelectorPresenter(repository: Repository = LocalRepository.current) =
+fun retainTabSelectorPresenter(repository: Repository = LocalRepository.current): Presenter<TabSelectorState> =
     retainPresenter(repository) {
         TabSelectorPresenter(repository)
     }
 
-internal data class TabSelectorState(
+data class TabSelectorState(
     val selectedKind: TabSelectorKind,
     val currentTabs: List<TabSource>,
     val eventSink: (TabSelectorUiEvent) -> Unit,
 )
 
-internal data class TabSource(
+data class TabSource(
     val label: String,
     val tabKind: TabKind,
     val externalId: Long = -1L,
 )
 
-internal sealed interface TabSelectorUiEvent {
+sealed interface TabSelectorUiEvent {
     data class OnChangeSelectedTabKind(
         val kind: TabSelectorKind,
     ) : TabSelectorUiEvent
 }
 
-internal class TabSelectorPresenter(
+class TabSelectorPresenter(
     val repository: Repository,
 ) : RetainedPresenter<TabSelectorState>() {
-    internal val selectedKindStateFlow = MutableStateFlow(TabSelectorKind.PRESET)
+    private val selectedKindStateFlow = MutableStateFlow(TabSelectorKind.PRESET)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal val currentTabs =
+    private val currentTabs =
         selectedKindStateFlow
             .flatMapLatest { tabKind -> tabKind.contents(repository) }
             .stateInRetainedModel(emptyList())

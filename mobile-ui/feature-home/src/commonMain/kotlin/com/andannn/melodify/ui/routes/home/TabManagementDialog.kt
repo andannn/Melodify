@@ -16,9 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.andannn.melodify.shared.compose.components.tab.management.TabManagementUi
+import com.andannn.melodify.shared.compose.components.tab.selector.TabSelector
+import com.andannn.melodify.shared.compose.components.tab.selector.retainTabSelectorPresenter
 import com.andannn.melodify.shared.compose.popup.ModalBottomSheetFactoryProvider
-import com.andannn.melodify.ui.routes.home.tab.TabSelector
-import com.andannn.melodify.ui.routes.home.tab.retainTabSelectorPresenter
 import io.github.andannn.popup.PopupEntryProviderScope
 import io.github.andannn.popup.PopupId
 

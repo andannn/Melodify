@@ -43,7 +43,6 @@ import com.andannn.melodify.shared.compose.components.tab.retainTabUiPresenter
 import com.andannn.melodify.shared.compose.components.tab.content.TabContent
 import com.andannn.melodify.shared.compose.components.tab.content.retainTabContentPresenter
 import com.andannn.melodify.shared.compose.popup.LocalPopupHostState
-import com.andannn.melodify.shared.compose.popup.ModalBottomSheetFactoryProvider
 import com.andannn.melodify.shared.compose.popup.entry.alert.alertDialogEntry
 import com.andannn.melodify.shared.compose.popup.entry.option.addMediaOptionDialogEntry
 import com.andannn.melodify.shared.compose.popup.entry.play.list.addToPlayListDialogEntry
@@ -53,7 +52,6 @@ import com.andannn.melodify.shared.compose.popup.entry.sort.rule.defaultSortRule
 import com.andannn.melodify.shared.compose.popup.entry.sync.syncStatusDialogEntry
 import com.andannn.melodify.shared.compose.popup.snackbar.LocalSnackBarController
 import com.andannn.melodify.shared.compose.popup.snackbar.SnackBarController
-import io.github.andannn.popup.DialogFactoryProvider
 import io.github.andannn.popup.PopupHost
 import io.github.andannn.popup.PopupHostState
 import io.github.andannn.popup.entryProvider
@@ -86,64 +84,65 @@ fun QuestMainShell(modifier: Modifier = Modifier) {
         var activeSidePanel by rememberSaveable { mutableStateOf(QuestSidePanel.None) }
         val scope = rememberCoroutineScope()
 
-        Scaffold(
-            modifier = modifier.fillMaxSize(),
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        ) { innerPadding ->
-            QuestMainShellLayout(
-                activeSidePanel = activeSidePanel,
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                mainContent = {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        TabUi(
-                            state = tabUiState,
-                            onTabManagementClick = {
-                                scope.launch { popupHostState.showDialog(QuestTabManagementDialogID) }
-                            },
-                        )
+        Box(modifier = modifier.fillMaxSize()) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            ) { innerPadding ->
+                QuestMainShellLayout(
+                    activeSidePanel = activeSidePanel,
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    mainContent = {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            TabUi(
+                                state = tabUiState,
+                                onTabManagementClick = {
+                                    scope.launch { popupHostState.showDialog(QuestTabManagementDialogID) }
+                                },
+                            )
 
-                        TabContent(
-                            state = tabContentState,
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            TabContent(
+                                state = tabContentState,
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            )
+                        }
+                    },
+                    sidePanelContent = { panel ->
+                        when (panel) {
+                            QuestSidePanel.Queue -> PlayQueue(modifier = Modifier.fillMaxSize())
+                            QuestSidePanel.Lyrics -> Lyrics(modifier = Modifier.fillMaxSize())
+                            QuestSidePanel.None -> Unit
+                        }
+                    },
+                    bottomBar = {
+                        QuestMiniPlayerBar(
+                            playerUiState = playerUiState,
+                            activeSidePanel = activeSidePanel,
+                            onToggleSidePanel = { activeSidePanel = it },
                         )
-                    }
-                },
-                sidePanelContent = { panel ->
-                    when (panel) {
-                        QuestSidePanel.Queue -> PlayQueue(modifier = Modifier.fillMaxSize())
-                        QuestSidePanel.Lyrics -> Lyrics(modifier = Modifier.fillMaxSize())
-                        QuestSidePanel.None -> Unit
-                    }
-                },
-                bottomBar = {
-                    QuestMiniPlayerBar(
-                        playerUiState = playerUiState,
-                        activeSidePanel = activeSidePanel,
-                        onToggleSidePanel = { activeSidePanel = it },
-                    )
-                },
+                    },
+                )
+            }
+
+            PopupHost(
+                popupHostState = popupHostState,
+                popupFactoryProvider =
+                    listOf(
+                        QuestOverlayPopupFactoryProvider(),
+                    ),
+                entryProvider =
+                    entryProvider {
+                        addMediaOptionDialogEntry()
+                        addQuestTabManagementDialogEntry()
+                        addChangeSortRuleDialogEntry()
+                        newPlayListDialogEntry()
+                        addToPlayListDialogEntry()
+                        alertDialogEntry()
+                        defaultSortRuleSettingDialogEntry()
+                        syncStatusDialogEntry()
+                    },
             )
         }
-
-        PopupHost(
-            popupHostState = popupHostState,
-            popupFactoryProvider =
-                listOf(
-                    DialogFactoryProvider(),
-                    ModalBottomSheetFactoryProvider(),
-                ),
-            entryProvider =
-                entryProvider {
-                    addMediaOptionDialogEntry()
-                    addQuestTabManagementDialogEntry()
-                    addChangeSortRuleDialogEntry()
-                    newPlayListDialogEntry()
-                    addToPlayListDialogEntry()
-                    alertDialogEntry()
-                    defaultSortRuleSettingDialogEntry()
-                    syncStatusDialogEntry()
-                },
-        )
     }
 }
 

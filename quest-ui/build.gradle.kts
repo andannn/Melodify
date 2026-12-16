@@ -36,6 +36,7 @@ kotlin {
             implementation(project(":shared:compose:popup:snack-bar"))
             implementation(project(":shared:compose:components:tab"))
             implementation(project(":shared:compose:components:tab-management"))
+            implementation(project(":shared:compose:components:tab-selector"))
             implementation(project(":shared:compose:components:tab-content"))
             implementation(project(":shared:compose:components:play-control"))
             implementation(project(":shared:compose:components:queue"))

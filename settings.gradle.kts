@@ -49,6 +49,7 @@ include(":shared:compose:components:library-detail")
 include(":shared:compose:components:play-control")
 include(":shared:compose:components:tab-content")
 include(":shared:compose:components:tab-management")
+include(":shared:compose:components:tab-selector")
 
 include(":shared:domain:api")
 include(":shared:domain:shared")
