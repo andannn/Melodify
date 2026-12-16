@@ -78,21 +78,7 @@ fun QuestRootView(
             }
 
             QuestRootUiState.Ready -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = "Melodify Quest",
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = "Media service connected and library sync ready.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
+                QuestMainShell(modifier = Modifier.fillMaxSize())
             }
         }
     }
