@@ -21,8 +21,11 @@ android {
 
     defaultConfig {
         applicationId = "com.andannn.melodify.quest"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode =
+            libs.versions.app.versionCode
+                .get()
+                .toInt()
+        versionName = libs.versions.app.versionName.get()
 
         compileSdk =
             libs.versions.android.compileSdk
@@ -51,6 +54,21 @@ android {
 
         release {
             isMinifyEnabled = false
+
+            val shouldSign = project.findProperty("android.releaseSigning") == "true"
+            if (shouldSign) {
+                signingConfigs {
+                    create("release") {
+                        storeFile = file(System.getenv("SIGNING_KEYSTORE_PATH"))
+                        storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                        keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                        keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                    }
+                }
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 

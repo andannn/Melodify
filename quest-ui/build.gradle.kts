@@ -42,6 +42,7 @@ kotlin {
             implementation(project(":shared:compose:components:queue"))
             implementation(project(":shared:compose:components:lyrics"))
             implementation(project(":shared:domain:api"))
+            implementation(project(":shared:util:volume"))
         }
     }
 }

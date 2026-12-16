@@ -62,11 +62,20 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
 
+      - name: Build quest apk
+        run: ./gradlew quest-app:assembleRelease -P android.releaseSigning=true
+        env:
+          SIGNING_KEYSTORE_PATH: ../android-app/keystore/keystore.jks
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+
       - name: Upload Release
         uses: "marvinpinto/action-automatic-releases@latest"
         with:
           files: |
             android-app/build/outputs/apk/release/android-app-release.apk
+            quest-app/build/outputs/apk/release/quest-app-release.apk
 #            sharedApp/build/compose/binaries/main-release/app/Melodify.dmg
           repo_token: "${{ secrets.TOKEN }}"
           prerelease: true

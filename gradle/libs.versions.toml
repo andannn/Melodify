@@ -2,6 +2,8 @@
 android-compileSdk = "37"
 android-minSdk = "30"
 android-targetSdk = "37"
+app-versionCode = "68"
+app-versionName = "1.2.21"
 kotlinxCollectionsImmutable = "0.5.2"
 ksp = "2.3.12"
 materialColorUtilitiesAndroid = "5.0.1"

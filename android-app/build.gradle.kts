@@ -18,8 +18,11 @@ android {
 
     defaultConfig {
         applicationId = "com.andannn.melodify"
-        versionCode = 68
-        versionName = "1.2.21"
+        versionCode =
+            libs.versions.app.versionCode
+                .get()
+                .toInt()
+        versionName = libs.versions.app.versionName.get()
 
         compileSdk =
             libs.versions.android.compileSdk

@@ -45,48 +45,48 @@ internal fun StatusMessageContent(
     }
 }
 
-@Preview(widthDp = 1280, heightDp = 800)
+@Preview(widthDp = 520, heightDp = 580)
 @Composable
-private fun QuestRootViewPermissionRequiredPreview() {
-    MelodifyTheme {
-        QuestRootView(
-            uiState = QuestRootUiState.PermissionRequired,
+private fun QuestLibraryPanelPermissionRequiredPreview() {
+    MelodifyTheme(darkTheme = true) {
+        QuestLibraryPanel(
+            uiState = QuestLibraryPanelUiState.PermissionRequired,
             onRequestPermission = {},
             onRetryConnect = {},
         )
     }
 }
 
-@Preview(widthDp = 1280, heightDp = 800)
+@Preview(widthDp = 520, heightDp = 580)
 @Composable
-private fun QuestRootViewConnectingPreview() {
-    MelodifyTheme {
-        QuestRootView(
-            uiState = QuestRootUiState.Connecting,
+private fun QuestLibraryPanelConnectingPreview() {
+    MelodifyTheme(darkTheme = true) {
+        QuestLibraryPanel(
+            uiState = QuestLibraryPanelUiState.Connecting,
             onRequestPermission = {},
             onRetryConnect = {},
         )
     }
 }
 
-@Preview(widthDp = 1280, heightDp = 800)
+@Preview(widthDp = 520, heightDp = 580)
 @Composable
-private fun QuestRootViewConnectionFailedPreview() {
-    MelodifyTheme {
-        QuestRootView(
-            uiState = QuestRootUiState.ConnectionFailed,
+private fun QuestLibraryPanelConnectionFailedPreview() {
+    MelodifyTheme(darkTheme = true) {
+        QuestLibraryPanel(
+            uiState = QuestLibraryPanelUiState.ConnectionFailed,
             onRequestPermission = {},
             onRetryConnect = {},
         )
     }
 }
 
-@Preview(widthDp = 1280, heightDp = 800)
+@Preview(widthDp = 520, heightDp = 580)
 @Composable
-private fun QuestRootViewReadyPreview() {
-    MelodifyTheme {
-        QuestRootView(
-            uiState = QuestRootUiState.Ready,
+private fun QuestLibraryPanelReadyPreview() {
+    MelodifyTheme(darkTheme = true) {
+        QuestLibraryPanel(
+            uiState = QuestLibraryPanelUiState.Ready,
             onRequestPermission = {},
             onRetryConnect = {},
         )
