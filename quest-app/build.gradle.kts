@@ -53,7 +53,7 @@ android {
         }
 
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
 
             val shouldSign = project.findProperty("android.releaseSigning") == "true"
             if (shouldSign) {
