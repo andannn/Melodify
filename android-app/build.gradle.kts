@@ -18,8 +18,11 @@ android {
 
     defaultConfig {
         applicationId = "com.andannn.melodify"
-        versionCode = 68
-        versionName = "1.2.21"
+        versionCode =
+            libs.versions.app.versionCode
+                .get()
+                .toInt()
+        versionName = libs.versions.app.versionName.get()
 
         compileSdk =
             libs.versions.android.compileSdk
@@ -91,6 +94,7 @@ dependencies {
     implementation(project(":shared:platform"))
     implementation(project(":shared:util:brightness"))
     implementation(project(":shared:util:volume"))
+    implementation(project(":shared:util:media-delete"))
     implementation(project(":shared:util:immersive"))
     implementation(project(":shared:player:impl-android"))
     implementation(project(":mobile-ui:common"))

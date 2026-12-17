@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="panel_quest_library" type="id" />
+    <item name="panel_quest_video" type="id" />
+    <item name="panel_quest_video_flat_sbs" type="id" />
+    <item name="panel_quest_video_flat_ou" type="id" />
+    <item name="panel_quest_video_curved_mono" type="id" />
+    <item name="panel_quest_video_curved_sbs" type="id" />
+    <item name="panel_quest_video_curved_ou" type="id" />
+    <item name="panel_quest_video_180_mono" type="id" />
+    <item name="panel_quest_video_180_sbs" type="id" />
+    <item name="panel_quest_video_180_ou" type="id" />
+    <item name="panel_quest_video_360_mono" type="id" />
+    <item name="panel_quest_video_360_sbs" type="id" />
+    <item name="panel_quest_video_360_ou" type="id" />
+    <item name="panel_quest_video_controls" type="id" />
+    <item name="panel_quest_audio_cover" type="id" />
+</resources>

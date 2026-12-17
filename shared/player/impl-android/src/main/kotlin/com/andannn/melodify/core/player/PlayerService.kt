@@ -74,11 +74,9 @@ class PlayerService :
                 ).build()
 
         playerWrapper.setUpPlayer(player)
-        session =
-            MediaSession
-                .Builder(this, player)
-                .setSessionActivity(getSingleTopActivity())
-                .build()
+        val sessionBuilder = MediaSession.Builder(this, player)
+        getSingleTopActivity()?.let { sessionBuilder.setSessionActivity(it) }
+        session = sessionBuilder.build()
 
         launch {
             sleepCounterController.getCounterStateFlow().collect {
@@ -101,11 +99,13 @@ class PlayerService :
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = session
 
-    private fun getSingleTopActivity(): PendingIntent =
-        PendingIntent.getActivity(
+    private fun getSingleTopActivity(): PendingIntent? {
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return null
+        return PendingIntent.getActivity(
             this,
             0,
-            Intent(this, Class.forName("com.andannn.melodify.MainActivity")),
+            launchIntent,
             IMMUTABLE_FLAG or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+    }
 }

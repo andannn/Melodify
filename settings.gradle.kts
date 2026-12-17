@@ -15,6 +15,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "Melodify"
 include(":android-app")
+include(":quest-app")
+include(":quest-ui")
 
 include(":mobile-ui:common")
 include(":mobile-ui:app")
@@ -47,6 +49,7 @@ include(":shared:compose:components:library-detail")
 include(":shared:compose:components:play-control")
 include(":shared:compose:components:tab-content")
 include(":shared:compose:components:tab-management")
+include(":shared:compose:components:tab-selector")
 
 include(":shared:domain:api")
 include(":shared:domain:shared")
@@ -76,3 +79,4 @@ include(":shared:util:orientation")
 include(":shared:util:immersive")
 include(":shared:util:brightness")
 include(":shared:util:volume")
+include(":shared:util:media-delete")
