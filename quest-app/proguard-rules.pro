@@ -3,3 +3,5 @@
 -keep class com.meta.spatial.** { *; }
 -keep class * extends com.meta.spatial.core.SystemBase { *; }
 -keep class * extends com.meta.spatial.core.ComponentBase { *; }
+
+-dontwarn kotlinx.parcelize.Parcelize
