@@ -143,6 +143,18 @@ class QuestMainActivity : AppSystemActivity() {
     private var videoSurface: Surface? = null
 
     private val systemBrightness by lazy { QuestSystemBrightness(this) }
+    private val currentVolumeFlow by lazy {
+        volumeController
+            .getCurrentVolumeFlow()
+            .stateIn(activityScope, SharingStarted.Lazily, initialValue = volumeController.getCurrentVolume())
+    }
+
+    private val maxVolume by lazy { volumeController.getMaxVolume().coerceAtLeast(1) }
+    private val brightnessFlow by lazy {
+        systemBrightness
+            .observeBrightness()
+            .stateIn(activityScope, SharingStarted.Lazily, initialValue = systemBrightness.getBrightness())
+    }
 
     private val isOverlayUiVisibleFlow = MutableStateFlow(true)
     private val isPassthroughEnabledFlow = MutableStateFlow(false)
@@ -388,11 +400,12 @@ class QuestMainActivity : AppSystemActivity() {
                                     val isPassthroughEnabled by effectivePassthroughEnabledFlow.collectAsState()
                                     val isVideoPlaying by isVideoPlayingFlow.collectAsState()
                                     val videoSettings by videoSettingFlow.collectAsState()
-                                    val brightness by systemBrightness
-                                        .observeBrightness()
-                                        .collectAsState(initial = systemBrightness.getBrightness())
+                                    val brightness by brightnessFlow.collectAsState()
+                                    val currentVolume by currentVolumeFlow.collectAsState()
                                     QuestVideoControlsBar(
-                                        volumeController = volumeController,
+                                        currentVolume = currentVolume,
+                                        maxVolume = maxVolume,
+                                        onVolumeChange = volumeController::setVolume,
                                         brightness = brightness,
                                         canAdjustBrightness = canAdjustBrightness,
                                         onBrightnessChange = systemBrightness::setBrightness,

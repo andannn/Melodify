@@ -80,7 +80,6 @@ import com.andannn.melodify.shared.compose.components.play.control.PlayerUiEvent
 import com.andannn.melodify.shared.compose.components.play.control.PlayerUiState
 import com.andannn.melodify.shared.compose.components.play.control.rememberPlayerPresenter
 import com.andannn.melodify.shared.compose.popup.snackbar.SnackBarController
-import com.andannn.melodify.util.volumn.VolumeController
 import io.github.andannn.popup.PopupHostState
 import kotlin.math.roundToInt
 
@@ -128,7 +127,9 @@ private enum class QuestHudPopup {
  */
 @Composable
 fun QuestVideoControlsBar(
-    volumeController: VolumeController,
+    currentVolume: Int,
+    maxVolume: Int,
+    onVolumeChange: (Int) -> Unit,
     brightness: Float,
     canAdjustBrightness: Boolean,
     onBrightnessChange: (Float) -> Unit,
@@ -155,10 +156,6 @@ fun QuestVideoControlsBar(
         ).present()
     val active = playerUiState as? PlayerUiState.Active
 
-    val currentVolume by volumeController
-        .getCurrentVolumeFlow()
-        .collectAsState(initial = volumeController.getCurrentVolume())
-    val maxVolume = remember(volumeController) { volumeController.getMaxVolume().coerceAtLeast(1) }
     var lastNonZeroVolume by remember { mutableIntStateOf(currentVolume.coerceAtLeast(1)) }
     if (currentVolume > 0) {
         lastNonZeroVolume = currentVolume
@@ -191,12 +188,12 @@ fun QuestVideoControlsBar(
         onNext = { active?.eventSink?.invoke(PlayerUiEvent.OnNextButtonClick) },
         onToggleShuffle = { active?.eventSink?.invoke(PlayerUiEvent.OnShuffleButtonClick) },
         onTogglePlayMode = { active?.eventSink?.invoke(PlayerUiEvent.OnPlayModeButtonClick) },
-        onVolumeChange = { volumeController.setVolume(it) },
+        onVolumeChange = onVolumeChange,
         onToggleMute = {
             if (currentVolume > 0) {
-                volumeController.setVolume(0)
+                onVolumeChange(0)
             } else {
-                volumeController.setVolume(lastNonZeroVolume.coerceAtLeast(1))
+                onVolumeChange(lastNonZeroVolume.coerceAtLeast(1))
             }
         },
         onBrightnessChange = onBrightnessChange,
