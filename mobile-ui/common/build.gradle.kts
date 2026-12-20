@@ -15,6 +15,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            api(libs.jetbrains.compose.material3.adaptive)
             api(libs.navigation3.runtime)
             api(project(":shared:compose:common"))
             api(project(":shared:compose:usecase"))

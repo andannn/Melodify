@@ -37,11 +37,9 @@ import com.andannn.melodify.domain.MediaFileDeleteHelper
 import com.andannn.melodify.domain.UserPreferenceRepository
 import com.andannn.melodify.shared.compose.common.theme.MelodifyTheme
 import com.andannn.melodify.shared.compose.usecase.startSyncMediaLibraryIfNeeded
-import com.andannn.melodify.ui.AppTitleHolder
-import com.andannn.melodify.ui.LocalAppTitleHolder
 import com.andannn.melodify.ui.LocalScreenOrientationController
 import com.andannn.melodify.ui.LocalSystemUiController
-import com.andannn.melodify.ui.app.MelodifyMobileApp
+import com.andannn.melodify.ui.app.MelodifyApp
 import com.andannn.melodify.ui.player.LocalPlayerStateHolder
 import com.andannn.melodify.ui.player.PipPlayer
 import com.andannn.melodify.ui.player.PlayerStateHolder
@@ -173,13 +171,9 @@ class MainActivity : ComponentActivity() {
                         PipPlayer(modifier = Modifier.fillMaxSize())
                     } else {
                         CompositionLocalProvider(
-                            LocalScreenOrientationController provides
-                                    ScreenOrientationController(
-                                        this,
-                                    ),
+                            LocalScreenOrientationController provides ScreenOrientationController(this),
                             LocalBrightnessController provides AndroidBrightnessController(this),
                             LocalSystemUiController provides AndroidSystemUiController(this),
-                            LocalAppTitleHolder provides AppTitleHolder(resources.getString(R.string.app_name)),
                         ) {
                             when (uiState) {
                                 is MainUiState.Error -> {
@@ -189,7 +183,7 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 MainUiState.Ready -> {
-                                    MelodifyMobileApp()
+                                    MelodifyApp()
                                 }
 
                                 MainUiState.Init -> {}

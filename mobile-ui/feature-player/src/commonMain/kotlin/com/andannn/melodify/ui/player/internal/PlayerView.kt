@@ -18,7 +18,8 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import com.andannn.melodify.shared.compose.components.play.control.PlayerUiEvent
 import com.andannn.melodify.shared.compose.components.play.control.PlayerUiState
-import com.andannn.melodify.ui.LocalScreenOrientationController
+import com.andannn.melodify.ui.LocalWindowAdaptiveInfo
+import com.andannn.melodify.ui.isCompactWidth
 import com.andannn.melodify.ui.player.internal.land.LandscapePlayer
 import com.andannn.melodify.ui.player.internal.port.PortraitPlayer
 import com.andannn.melodify.ui.player.internal.theme.DynamicThemePrimaryColorsFromImage
@@ -39,7 +40,7 @@ internal fun PlayerView(
     modifier: Modifier = Modifier,
     onEvent: (PlayerUiEvent) -> Unit,
 ) {
-    val screenController = LocalScreenOrientationController.current
+    val windowSizeClass = LocalWindowAdaptiveInfo.current.windowSizeClass
 
     val surfaceColor = MaterialTheme.colorScheme.surface
     val dominantColorState =
@@ -66,7 +67,7 @@ internal fun PlayerView(
                 }
             }
 
-            if (screenController.isCurrentPortrait) {
+            if (windowSizeClass.isCompactWidth) {
                 PortraitPlayer(
                     state = state,
                     onEvent = onEvent,
