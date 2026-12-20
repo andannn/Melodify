@@ -5,10 +5,12 @@
 package com.andannn.melodify.ui.routes.home
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
@@ -30,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import com.andannn.melodify.shared.compose.common.widgets.DropDownMenuIconButton
 import com.andannn.melodify.shared.compose.components.search.suggestion.Suggestions
 import com.andannn.melodify.shared.compose.popup.snackbar.rememberAndSetupSnackBarHostState
+import com.andannn.melodify.ui.LocalWindowAdaptiveInfo
+import com.andannn.melodify.ui.isExpandedWidth
+import com.andannn.melodify.ui.isMediumOrLargerWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +42,7 @@ internal fun HomeScaffoldLayout(
     modifier: Modifier = Modifier,
     homeLayoutState: HomeLayoutState,
     enabled: Boolean = true,
+    extraActions: @Composable RowScope.() -> Unit = {},
     onMenuSelected: (MenuOption) -> Unit = {},
     onExitSelecting: () -> Unit = {},
     onMultiSelectionOptionClick: () -> Unit = {},
@@ -47,6 +53,8 @@ internal fun HomeScaffoldLayout(
     val homeState = homeLayoutState.homeState
     val selectedMediaSet = homeLayoutState.selectedMediaSet
     val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
+
+    val windowSizeClass = LocalWindowAdaptiveInfo.current.windowSizeClass
 
     val inputField = @Composable {
         SearchBarInputField(homeLayoutState, enabled = enabled)
@@ -92,6 +100,7 @@ internal fun HomeScaffoldLayout(
                         }
                     },
                     actions = {
+                        extraActions()
                         DropDownMenuActionButton(
                             onSelectItem = onMenuSelected,
                         )
@@ -101,23 +110,37 @@ internal fun HomeScaffoldLayout(
                     state = searchBarState,
                     inputField = inputField,
                 ) {
-                    Suggestions(
-                        query = textFieldState,
-                        onConfirmSearch = {
-                            homeLayoutState.eventSink.invoke(
-                                HomeLayoutEvent.OnConfirmSearch(
-                                    it,
-                                ),
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Box(
+                            modifier =
+                                if (windowSizeClass.isMediumOrLargerWidth) {
+                                    Modifier.widthIn(max = 720.dp).fillMaxSize()
+                                } else {
+                                    Modifier.fillMaxSize()
+                                },
+                        ) {
+                            Suggestions(
+                                query = textFieldState,
+                                onConfirmSearch = {
+                                    homeLayoutState.eventSink.invoke(
+                                        HomeLayoutEvent.OnConfirmSearch(
+                                            it,
+                                        ),
+                                    )
+                                },
+                                onResultItemClick = {
+                                    homeLayoutState.eventSink.invoke(
+                                        HomeLayoutEvent.OnSuggestionItemClick(
+                                            it,
+                                        ),
+                                    )
+                                },
                             )
-                        },
-                        onResultItemClick = {
-                            homeLayoutState.eventSink.invoke(
-                                HomeLayoutEvent.OnSuggestionItemClick(
-                                    it,
-                                ),
-                            )
-                        },
-                    )
+                        }
+                    }
                 }
             }
         },
@@ -128,8 +151,18 @@ internal fun HomeScaffoldLayout(
                     .padding(padding)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            content()
+            Box(
+                modifier =
+                    if (windowSizeClass.isMediumOrLargerWidth && !windowSizeClass.isExpandedWidth) {
+                        Modifier.widthIn(max = 720.dp).fillMaxSize()
+                    } else {
+                        Modifier.fillMaxSize()
+                    },
+            ) {
+                content()
+            }
         }
     }
 }

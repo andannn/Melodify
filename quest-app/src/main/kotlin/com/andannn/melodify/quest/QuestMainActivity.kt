@@ -4,10 +4,8 @@
  */
 package com.andannn.melodify.quest
 
-import android.Manifest
+import android.app.PendingIntent
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.view.Surface
 import androidx.compose.runtime.collectAsState
@@ -15,27 +13,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
-import androidx.core.content.ContextCompat
-import com.andannn.melodify.util.mediadelete.AndroidMediaFileDeleteHelper
 import com.andannn.melodify.core.player.MediaBrowserManager
-import com.andannn.melodify.core.syncer.MediaLibrarySyncRepository
-import com.andannn.melodify.core.syncer.SyncJobService
-import com.andannn.melodify.core.syncer.SyncWorkHelper
 import com.andannn.melodify.domain.MediaFileDeleteHelper
 import com.andannn.melodify.domain.PlayerStateMonitoryRepository
-import com.andannn.melodify.domain.UserPreferenceRepository
 import com.andannn.melodify.domain.model.AudioItemModel
 import com.andannn.melodify.domain.model.VideoItemModel
 import com.andannn.melodify.quest.ui.QuestAudioCoverPanel
 import com.andannn.melodify.quest.ui.QuestLibraryPanel
-import com.andannn.melodify.quest.ui.QuestLibraryPanelUiState
 import com.andannn.melodify.quest.ui.QuestVideoControlsBar
 import com.andannn.melodify.quest.ui.QuestVideoProjection
 import com.andannn.melodify.quest.ui.QuestVideoSettings
 import com.andannn.melodify.quest.ui.QuestVideoStereoMode
 import com.andannn.melodify.quest.ui.isImmersive
+import com.andannn.melodify.shared.compose.common.model.MediaBrowserConnectionState
 import com.andannn.melodify.shared.compose.common.theme.MelodifyTheme
-import com.andannn.melodify.shared.compose.usecase.startSyncMediaLibraryIfNeeded
+import com.andannn.melodify.shared.compose.common.widgets.ConnectFailedAlertDialog
+import com.andannn.melodify.util.mediadelete.AndroidMediaFileDeleteHelper
 import com.andannn.melodify.util.volumn.VolumeController
 import com.meta.spatial.compose.ComposeFeature
 import com.meta.spatial.compose.ComposeViewPanelRegistration
@@ -88,8 +81,8 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
 private const val TAG = "QuestMainActivity"
-private const val REQUEST_CODE_PERMISSIONS = 1001
 private const val REQUEST_CODE_DELETE_MEDIA = 1002
+private const val OVERLAY_RAYCAST_DISTANCE = 5f
 
 val DEFAULT_FLAT_VIDEO_POSE = Pose(Vector3(0f, 0.15f, 2.5f))
 val DEFAULT_AUDIO_COVER_LOCAL_POSE = Pose(Vector3(0f, 0.12f, 0f))
@@ -107,29 +100,13 @@ val IMMERSIVE_LIBRARY_LOCAL_POSE =
         Quaternion.lookRotationAroundY(Vector3(-1.75f, 0f, 2.0f)),
     )
 
-private val runtimePermissions =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        listOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_VIDEO)
-    } else {
-        listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-    }
-
-private enum class BrowserConnectionState {
-    Connecting,
-    Ready,
-    Error,
-}
-
 /**
  * Spatial entry activity for Meta Quest using Meta Spatial SDK.
  */
 class QuestMainActivity : AppSystemActivity() {
     private val mediaBrowserManager: MediaBrowserManager by inject()
     private val playerStateMonitoryRepository: PlayerStateMonitoryRepository by inject()
-    private val userPreferenceRepository: UserPreferenceRepository by inject()
     private val mediaFileDeleteHelper: MediaFileDeleteHelper by inject()
-    private val syncWorkHelper: SyncWorkHelper by inject()
-    private val syncer: MediaLibrarySyncRepository by inject()
     private val volumeController: VolumeController by inject()
 
     private val deleteHelper: AndroidMediaFileDeleteHelper
@@ -137,12 +114,24 @@ class QuestMainActivity : AppSystemActivity() {
 
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private var permissionGranted by mutableStateOf(false)
-    private var connectionState by mutableStateOf(BrowserConnectionState.Connecting)
+    private var connectionState by mutableStateOf<MediaBrowserConnectionState>(MediaBrowserConnectionState.Init)
     private var canAdjustBrightness by mutableStateOf(false)
     private var videoSurface: Surface? = null
+    private var isSwitchingMode = false
 
     private val systemBrightness by lazy { QuestSystemBrightness(this) }
+    private val currentVolumeFlow by lazy {
+        volumeController
+            .getCurrentVolumeFlow()
+            .stateIn(activityScope, SharingStarted.Lazily, initialValue = volumeController.getCurrentVolume())
+    }
+
+    private val maxVolume by lazy { volumeController.getMaxVolume().coerceAtLeast(1) }
+    private val brightnessFlow by lazy {
+        systemBrightness
+            .observeBrightness()
+            .stateIn(activityScope, SharingStarted.Lazily, initialValue = systemBrightness.getBrightness())
+    }
 
     private val isOverlayUiVisibleFlow = MutableStateFlow(true)
     private val isPassthroughEnabledFlow = MutableStateFlow(false)
@@ -224,8 +213,6 @@ class QuestMainActivity : AppSystemActivity() {
 
         Napier.d(tag = TAG) { "onCreate() savedInstanceState=$savedInstanceState" }
 
-        SyncJobService.scheduleSyncLibraryJob(this)
-        syncWorkHelper.registerPeriodicSyncWork(this)
         deleteHelper.launchDeleteRequest = { intentSender ->
             startIntentSenderForResult(
                 intentSender,
@@ -238,32 +225,7 @@ class QuestMainActivity : AppSystemActivity() {
         }
 
         connectMediaBrowser()
-
-        permissionGranted = isPermissionGranted()
         canAdjustBrightness = systemBrightness.canWrite()
-        if (permissionGranted) {
-            if (savedInstanceState == null) {
-                launchSyncIfNeeded()
-            }
-        } else {
-            requestMissingPermissions()
-        }
-    }
-
-    @Deprecated("Deprecated in Android Activity API; required by AppSystemActivity")
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray,
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_CODE_PERMISSIONS) {
-            val allGranted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED } && isPermissionGranted()
-            permissionGranted = allGranted
-            if (allGranted) {
-                launchSyncIfNeeded()
-            }
-        }
     }
 
     @Deprecated("Deprecated in Android Activity API; required by AppSystemActivity")
@@ -287,11 +249,13 @@ class QuestMainActivity : AppSystemActivity() {
     override fun onDestroy() {
         super.onDestroy()
         deleteHelper.launchDeleteRequest = null
-        if (connectionState == BrowserConnectionState.Ready) {
+        if (connectionState == MediaBrowserConnectionState.Ready) {
             mediaBrowserManager.mediaBrowser.clearVideoSurface(videoSurface)
         }
         videoSurface = null
-        mediaBrowserManager.disConnect()
+        if (!isSwitchingMode) {
+            mediaBrowserManager.disConnect()
+        }
         activityScope.cancel()
     }
 
@@ -310,19 +274,13 @@ class QuestMainActivity : AppSystemActivity() {
                         ComposeView(context).apply {
                             setContent {
                                 MelodifyTheme(darkTheme = true) {
-                                    val libraryUiState =
-                                        when {
-                                            !permissionGranted -> QuestLibraryPanelUiState.PermissionRequired
-                                            connectionState == BrowserConnectionState.Error -> QuestLibraryPanelUiState.ConnectionFailed
-                                            connectionState == BrowserConnectionState.Ready -> QuestLibraryPanelUiState.Ready
-                                            else -> QuestLibraryPanelUiState.Connecting
+                                    when (connectionState) {
+                                        MediaBrowserConnectionState.Init,
+                                        is MediaBrowserConnectionState.Error -> Unit
+                                        MediaBrowserConnectionState.Ready -> {
+                                            QuestLibraryPanel()
                                         }
-
-                                    QuestLibraryPanel(
-                                        uiState = libraryUiState,
-                                        onRequestPermission = ::requestMissingPermissions,
-                                        onRetryConnect = ::connectMediaBrowser,
-                                    )
+                                    }
                                 }
                             }
                         }
@@ -343,7 +301,7 @@ class QuestMainActivity : AppSystemActivity() {
                             surfaceConsumer = { _, surface ->
                                 Napier.d(tag = TAG) { "VideoSurface ready ($projection/$stereoMode): $surface" }
                                 videoSurface = surface
-                                if (connectionState == BrowserConnectionState.Ready) {
+                                if (connectionState == MediaBrowserConnectionState.Ready) {
                                     mediaBrowserManager.mediaBrowser.setVideoSurface(surface)
                                 }
                             },
@@ -388,11 +346,12 @@ class QuestMainActivity : AppSystemActivity() {
                                     val isPassthroughEnabled by effectivePassthroughEnabledFlow.collectAsState()
                                     val isVideoPlaying by isVideoPlayingFlow.collectAsState()
                                     val videoSettings by videoSettingFlow.collectAsState()
-                                    val brightness by systemBrightness
-                                        .observeBrightness()
-                                        .collectAsState(initial = systemBrightness.getBrightness())
+                                    val brightness by brightnessFlow.collectAsState()
+                                    val currentVolume by currentVolumeFlow.collectAsState()
                                     QuestVideoControlsBar(
-                                        volumeController = volumeController,
+                                        currentVolume = currentVolume,
+                                        maxVolume = maxVolume,
+                                        onVolumeChange = volumeController::setVolume,
                                         brightness = brightness,
                                         canAdjustBrightness = canAdjustBrightness,
                                         onBrightnessChange = systemBrightness::setBrightness,
@@ -414,6 +373,7 @@ class QuestMainActivity : AppSystemActivity() {
                                         onTogglePassthrough = {
                                             isPassthroughEnabledFlow.update { !it }
                                         },
+                                        onSwitchToDesktop = ::switchToDesktopPanel,
                                         onRecenterView = {
                                             recenterViewRequests.tryEmit(Unit)
                                         },
@@ -565,14 +525,31 @@ class QuestMainActivity : AppSystemActivity() {
         systemManager.registerSystem(
             object : SystemBase() {
                 override fun execute() {
-                    if (!isMediaPlayingFlow.value || isOverlayUiVisibleFlow.value) return
+                    if (!isMediaPlayingFlow.value) return
                     val controllers = Query.where { has(Controller.id) }.eval()
                     for (entity in controllers) {
                         val controller = entity.getComponent<Controller>()
-                        if (controller.isActive &&
-                            (controller.isPressed(ButtonBits.ButtonTriggerL) || controller.isPressed(ButtonBits.ButtonTriggerR))
-                        ) {
+                        if (!controller.isActive) continue
+                        val triggerReleased =
+                            controller.isReleased(ButtonBits.ButtonTriggerL) ||
+                                controller.isReleased(ButtonBits.ButtonTriggerR)
+                        if (!triggerReleased) continue
+
+                        if (!isOverlayUiVisibleFlow.value) {
                             isOverlayUiVisibleFlow.value = true
+                            break
+                        }
+
+                        // Ignore triggers aimed at interactive UI panels so clicking buttons
+                        // or controls does not immediately dismiss the overlay.
+                        val hitEntity =
+                            entity.tryGetComponent<Transform>()?.transform?.let { pose ->
+                                val origin = pose.t
+                                val end = origin + (pose.q * Vector3(0f, 0f, OVERLAY_RAYCAST_DISTANCE))
+                                scene.lineSegmentIntersect(origin, end)?.entity
+                            }
+                        if (hitEntity != libraryPanelEntity && hitEntity != controlsPanelEntity) {
+                            isOverlayUiVisibleFlow.value = false
                             break
                         }
                     }
@@ -653,44 +630,46 @@ class QuestMainActivity : AppSystemActivity() {
 
     private fun connectMediaBrowser() {
         activityScope.launch {
-            connectionState = BrowserConnectionState.Connecting
+            connectionState = MediaBrowserConnectionState.Init
             try {
                 mediaBrowserManager.connect()
-                connectionState = BrowserConnectionState.Ready
+                connectionState = MediaBrowserConnectionState.Ready
                 videoSurface?.let { surface ->
                     mediaBrowserManager.mediaBrowser.setVideoSurface(surface)
                 }
             } catch (e: TimeoutCancellationException) {
                 Napier.d(tag = TAG) { "connect error: $e" }
-                connectionState = BrowserConnectionState.Error
+                connectionState = MediaBrowserConnectionState.Error(e)
             }
         }
     }
 
-    private fun requestMissingPermissions() {
-        val missing =
-            runtimePermissions.filter { permission ->
-                ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_DENIED
-            }
-        if (missing.isEmpty()) {
-            permissionGranted = true
-            launchSyncIfNeeded()
-        } else {
-            Napier.d(tag = TAG) { "requesting permissions: $missing" }
-            requestPermissions(missing.toTypedArray(), REQUEST_CODE_PERMISSIONS)
+    private fun switchToDesktopPanel() {
+        isSwitchingMode = true
+        if (connectionState == MediaBrowserConnectionState.Ready) {
+            mediaBrowserManager.mediaBrowser.clearVideoSurface(videoSurface)
         }
-    }
 
-    private fun launchSyncIfNeeded() {
-        activityScope.launch {
-            context(syncer, userPreferenceRepository) {
-                startSyncMediaLibraryIfNeeded()
+        val appContext = applicationContext
+        val panelIntent =
+            Intent(appContext, QuestPanelActivity::class.java).apply {
+                action = Intent.ACTION_MAIN
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-        }
+        val pendingPanelIntent =
+            PendingIntent.getActivity(
+                appContext,
+                0,
+                panelIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        val homeIntent =
+            Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra("extra_launch_in_home_pending_intent", pendingPanelIntent)
+            }
+        startActivity(homeIntent)
+        finish()
     }
-
-    private fun isPermissionGranted(): Boolean =
-        runtimePermissions.all { permission ->
-            ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
-        }
 }

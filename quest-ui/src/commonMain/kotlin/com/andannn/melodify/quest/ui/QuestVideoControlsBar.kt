@@ -31,7 +31,7 @@ import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -80,7 +80,6 @@ import com.andannn.melodify.shared.compose.components.play.control.PlayerUiEvent
 import com.andannn.melodify.shared.compose.components.play.control.PlayerUiState
 import com.andannn.melodify.shared.compose.components.play.control.rememberPlayerPresenter
 import com.andannn.melodify.shared.compose.popup.snackbar.SnackBarController
-import com.andannn.melodify.util.volumn.VolumeController
 import io.github.andannn.popup.PopupHostState
 import kotlin.math.roundToInt
 
@@ -128,7 +127,9 @@ private enum class QuestHudPopup {
  */
 @Composable
 fun QuestVideoControlsBar(
-    volumeController: VolumeController,
+    currentVolume: Int,
+    maxVolume: Int,
+    onVolumeChange: (Int) -> Unit,
     brightness: Float,
     canAdjustBrightness: Boolean,
     onBrightnessChange: (Float) -> Unit,
@@ -142,6 +143,7 @@ fun QuestVideoControlsBar(
     onVideoScaleChange: (Float) -> Unit = {},
     isPassthroughEnabled: Boolean,
     onTogglePassthrough: () -> Unit,
+    onSwitchToDesktop: () -> Unit = {},
     onRecenterView: () -> Unit = {},
     onDismissOverlay: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -155,10 +157,6 @@ fun QuestVideoControlsBar(
         ).present()
     val active = playerUiState as? PlayerUiState.Active
 
-    val currentVolume by volumeController
-        .getCurrentVolumeFlow()
-        .collectAsState(initial = volumeController.getCurrentVolume())
-    val maxVolume = remember(volumeController) { volumeController.getMaxVolume().coerceAtLeast(1) }
     var lastNonZeroVolume by remember { mutableIntStateOf(currentVolume.coerceAtLeast(1)) }
     if (currentVolume > 0) {
         lastNonZeroVolume = currentVolume
@@ -191,12 +189,12 @@ fun QuestVideoControlsBar(
         onNext = { active?.eventSink?.invoke(PlayerUiEvent.OnNextButtonClick) },
         onToggleShuffle = { active?.eventSink?.invoke(PlayerUiEvent.OnShuffleButtonClick) },
         onTogglePlayMode = { active?.eventSink?.invoke(PlayerUiEvent.OnPlayModeButtonClick) },
-        onVolumeChange = { volumeController.setVolume(it) },
+        onVolumeChange = onVolumeChange,
         onToggleMute = {
             if (currentVolume > 0) {
-                volumeController.setVolume(0)
+                onVolumeChange(0)
             } else {
-                volumeController.setVolume(lastNonZeroVolume.coerceAtLeast(1))
+                onVolumeChange(lastNonZeroVolume.coerceAtLeast(1))
             }
         },
         onBrightnessChange = onBrightnessChange,
@@ -216,6 +214,7 @@ fun QuestVideoControlsBar(
             )
         },
         onTogglePassthrough = onTogglePassthrough,
+        onSwitchToDesktop = onSwitchToDesktop,
         onRecenterView = onRecenterView,
         onDismissOverlay = onDismissOverlay,
         modifier = modifier,
@@ -258,6 +257,7 @@ internal fun QuestVideoControlsBarContent(
     onSeekTo: (Float) -> Unit,
     onToggleSpeed: () -> Unit,
     onTogglePassthrough: () -> Unit,
+    onSwitchToDesktop: () -> Unit = {},
     onRecenterView: () -> Unit,
     onDismissOverlay: () -> Unit,
     modifier: Modifier = Modifier,
@@ -650,12 +650,12 @@ internal fun QuestVideoControlsBarContent(
                             }
 
                             IconButton(
-                                onClick = onDismissOverlay,
+                                onClick = onSwitchToDesktop,
                                 modifier = Modifier.size(44.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "隐藏控制栏",
+                                    imageVector = Icons.Rounded.CloseFullscreen,
+                                    contentDescription = "Switch to Desktop Mode",
                                     tint = Color.White,
                                     modifier = Modifier.size(24.dp),
                                 )

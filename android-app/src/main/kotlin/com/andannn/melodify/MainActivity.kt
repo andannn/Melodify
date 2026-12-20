@@ -35,17 +35,16 @@ import com.andannn.melodify.core.syncer.SyncJobService
 import com.andannn.melodify.core.syncer.SyncWorkHelper
 import com.andannn.melodify.domain.MediaFileDeleteHelper
 import com.andannn.melodify.domain.UserPreferenceRepository
+import com.andannn.melodify.shared.compose.common.model.MediaBrowserConnectionState
 import com.andannn.melodify.shared.compose.common.theme.MelodifyTheme
+import com.andannn.melodify.shared.compose.common.widgets.ConnectFailedAlertDialog
 import com.andannn.melodify.shared.compose.usecase.startSyncMediaLibraryIfNeeded
-import com.andannn.melodify.ui.AppTitleHolder
-import com.andannn.melodify.ui.LocalAppTitleHolder
 import com.andannn.melodify.ui.LocalScreenOrientationController
 import com.andannn.melodify.ui.LocalSystemUiController
-import com.andannn.melodify.ui.app.MelodifyMobileApp
+import com.andannn.melodify.ui.app.MelodifyApp
 import com.andannn.melodify.ui.player.LocalPlayerStateHolder
 import com.andannn.melodify.ui.player.PipPlayer
 import com.andannn.melodify.ui.player.PlayerStateHolder
-import com.andannn.melodify.util.ConnectFailedAlertDialog
 import com.andannn.melodify.util.PipParamUpdateEffect
 import com.andannn.melodify.util.brightness.AndroidBrightnessController
 import com.andannn.melodify.util.brightness.LocalBrightnessController
@@ -99,7 +98,7 @@ class MainActivity : ComponentActivity() {
             )
         }
 
-        var uiState by mutableStateOf<MainUiState>(MainUiState.Init)
+        var uiState by mutableStateOf<MediaBrowserConnectionState>(MediaBrowserConnectionState.Init)
 
         // Update the uiState
         lifecycleScope.launch {
@@ -115,7 +114,7 @@ class MainActivity : ComponentActivity() {
         // the UI.
         splashScreen.setKeepOnScreenCondition {
             when (uiState) {
-                MainUiState.Init -> true
+                MediaBrowserConnectionState.Init -> true
                 else -> false
             }
         }
@@ -159,7 +158,7 @@ class MainActivity : ComponentActivity() {
             }
 
 
-            if (uiState is MainUiState.Ready) {
+            if (uiState is MediaBrowserConnectionState.Ready) {
                 PipParamUpdateEffect()
             }
 
@@ -173,26 +172,22 @@ class MainActivity : ComponentActivity() {
                         PipPlayer(modifier = Modifier.fillMaxSize())
                     } else {
                         CompositionLocalProvider(
-                            LocalScreenOrientationController provides
-                                    ScreenOrientationController(
-                                        this,
-                                    ),
+                            LocalScreenOrientationController provides ScreenOrientationController(this),
                             LocalBrightnessController provides AndroidBrightnessController(this),
                             LocalSystemUiController provides AndroidSystemUiController(this),
-                            LocalAppTitleHolder provides AppTitleHolder(resources.getString(R.string.app_name)),
                         ) {
                             when (uiState) {
-                                is MainUiState.Error -> {
+                                is MediaBrowserConnectionState.Error -> {
                                     ConnectFailedAlertDialog(
                                         onDismiss = { finish() },
                                     )
                                 }
 
-                                MainUiState.Ready -> {
-                                    MelodifyMobileApp()
+                                MediaBrowserConnectionState.Ready -> {
+                                    MelodifyApp()
                                 }
 
-                                MainUiState.Init -> {}
+                                MediaBrowserConnectionState.Init -> {}
                             }
                         }
                     }

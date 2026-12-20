@@ -4,6 +4,9 @@
  */
 package com.andannn.melodify.ui.app
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -19,17 +22,19 @@ import androidx.navigation3.ui.NavDisplay
 import com.andannn.melodify.shared.compose.common.LocalNavigationRequestEventSink
 import com.andannn.melodify.shared.compose.common.NavigationRequestEventSink
 import com.andannn.melodify.ui.LaunchNavigationRequestHandlerEffect
+import com.andannn.melodify.ui.LocalWindowAdaptiveInfo
 import com.andannn.melodify.ui.RootNavigator
 import com.andannn.melodify.ui.Screen
 import com.andannn.melodify.ui.buildSavedStateConfiguration
 import com.andannn.melodify.ui.player.rememberPlayerProviderNavEntryDecorator
 import com.andannn.melodify.ui.routes.home.homeEntryBuilder
 import com.andannn.melodify.ui.routes.library.libraryEntryBuilder
-import kotlin.collections.listOf
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun MelodifyMobileApp(modifier: Modifier = Modifier) {
+fun MelodifyApp(
+    modifier: Modifier = Modifier,
+    extraHomeActions: @Composable RowScope.() -> Unit = {},
+) {
     val backStack = rememberNavBackStack(buildSavedStateConfiguration(), Screen.Home)
     val navigator = retain { RootNavigator() }
 
@@ -51,8 +56,11 @@ fun MelodifyMobileApp(modifier: Modifier = Modifier) {
         eventSink = navigatorEventSink,
     )
 
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+
     CompositionLocalProvider(
         LocalNavigationRequestEventSink provides navigatorEventSink,
+        LocalWindowAdaptiveInfo provides adaptiveInfo,
     ) {
         NavDisplay(
             modifier = modifier,
@@ -72,7 +80,10 @@ fun MelodifyMobileApp(modifier: Modifier = Modifier) {
                 ),
             entryProvider =
                 entryProvider {
-                    homeEntryBuilder(navigator)
+                    homeEntryBuilder(
+                        navigator = navigator,
+                        extraActions = extraHomeActions,
+                    )
                     libraryEntryBuilder(navigator)
                 },
         )

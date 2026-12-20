@@ -84,16 +84,23 @@ android {
 
 dependencies {
     implementation(project(":quest-ui"))
+    implementation(project(":mobile-ui:app"))
+    implementation(project(":mobile-ui:common"))
+    implementation(project(":mobile-ui:feature-player"))
     implementation(project(":shared:compose:common"))
     implementation(project(":shared:compose:usecase"))
     implementation(project(":shared:domain:impl"))
     implementation(project(":shared:syncer:impl"))
     implementation(project(":shared:platform"))
+    implementation(project(":shared:util:brightness"))
+    implementation(project(":shared:util:immersive"))
+    implementation(project(":shared:util:orientation"))
     implementation(project(":shared:util:volume"))
     implementation(project(":shared:util:media-delete"))
     implementation(project(":shared:player:impl-android"))
 
     implementation(libs.jetbrains.compose.material3)
+    implementation(libs.jetbrains.material.icons.extended)
 
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.android)

@@ -5,8 +5,13 @@
 package com.andannn.melodify.ui.routes.home
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -14,18 +19,22 @@ import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationEventHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.andannn.melodify.domain.model.MediaItemModel
 import com.andannn.melodify.shared.compose.common.Presenter
 import com.andannn.melodify.shared.compose.components.play.control.ResumePointIndicatorContainer
 import com.andannn.melodify.shared.compose.components.search.result.SearchResultPage
 import com.andannn.melodify.shared.compose.components.tab.TabUi
 import com.andannn.melodify.shared.compose.components.tab.content.TabContent
+import com.andannn.melodify.shared.compose.components.tab.content.TabContentState
+import com.andannn.melodify.shared.compose.components.tab.content.header.GroupKeyWithParent
 import com.andannn.melodify.shared.compose.components.tab.content.retainTabContentPresenter
 import com.andannn.melodify.shared.compose.components.tab.retainTabUiPresenter
 import com.andannn.melodify.shared.compose.popup.LocalPopupHostState
 import com.andannn.melodify.shared.compose.popup.entry.sort.rule.DefaultSortRuleSettingPopup
 import com.andannn.melodify.shared.compose.popup.entry.sync.SyncStatusPopup
+import com.andannn.melodify.ui.LocalWindowAdaptiveInfo
 import com.andannn.melodify.ui.Navigator
-import com.andannn.melodify.ui.Screen
+import com.andannn.melodify.ui.isExpandedWidth
 import io.github.andannn.popup.PopupHostState
 import kotlinx.coroutines.launch
 
@@ -34,6 +43,7 @@ import kotlinx.coroutines.launch
 internal fun HomeUiScreen(
     navigator: Navigator,
     modifier: Modifier = Modifier,
+    extraActions: @Composable RowScope.() -> Unit = {},
     presenter: Presenter<HomeLayoutState> = retainHomeLayoutPresenter(),
     popupHostState: PopupHostState = LocalPopupHostState.current,
 ) {
@@ -60,6 +70,7 @@ internal fun HomeUiScreen(
     HomeScaffoldLayout(
         modifier = modifier,
         homeLayoutState = layoutState,
+        extraActions = extraActions,
         onExitSelecting = {
             layoutState.eventSink.invoke(HomeLayoutEvent.OnExitSelecting)
         },
@@ -82,36 +93,43 @@ internal fun HomeUiScreen(
             HomeState.Library,
             HomeState.MultiSelecting,
             -> {
-                Column {
-                    TabUi(
-                        state = tabUiState,
-                        onTabManagementClick = {
-                            scope.launch { popupHostState.showDialog(TabManagementDialogID) }
-                        },
-                    )
+                val windowSizeClass = LocalWindowAdaptiveInfo.current.windowSizeClass
 
-                    TabContent(
-                        state = tabContentState,
-                        modifier = Modifier,
-                        isInSelectingMode = state is HomeState.MultiSelecting,
-                        selectedMediaItemSet = selectedMediaSet,
-                        selectedGroupSet = selectedGroup,
-                        onClickHeaderWhenSelecting = { selectedTab, groupKey ->
-                            layoutState.eventSink.invoke(
-                                HomeLayoutEvent.OnClickHeaderWhenSelecting(
-                                    selectedTab,
-                                    groupKey,
-                                ),
-                            )
-                        },
-                        onClickMediaItemWhenSelecting = {
-                            layoutState.eventSink.invoke(
-                                HomeLayoutEvent.OnClickMediaItemWhenSelecting(
-                                    it,
-                                ),
-                            )
-                        },
-                    )
+                if (windowSizeClass.isExpandedWidth) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        HomeTabSidebar(
+                            state = tabUiState,
+                            onTabManagementClick = {
+                                scope.launch { popupHostState.showDialog(TabManagementDialogID) }
+                            },
+                        )
+                        VerticalDivider()
+                        HomeTabContent(
+                            tabContentState = tabContentState,
+                            isSelectingMode = state is HomeState.MultiSelecting,
+                            selectedMediaSet = selectedMediaSet,
+                            selectedGroup = selectedGroup,
+                            onEvent = layoutState.eventSink::invoke,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        TabUi(
+                            state = tabUiState,
+                            onTabManagementClick = {
+                                scope.launch { popupHostState.showDialog(TabManagementDialogID) }
+                            },
+                        )
+
+                        HomeTabContent(
+                            tabContentState = tabContentState,
+                            isSelectingMode = state is HomeState.MultiSelecting,
+                            selectedMediaSet = selectedMediaSet,
+                            selectedGroup = selectedGroup,
+                            onEvent = layoutState.eventSink::invoke,
+                        )
+                    }
                 }
             }
 
@@ -144,5 +162,29 @@ private suspend fun PopupHostState.changeSortRule() {
 private suspend fun PopupHostState.showSyncDialog() {
     showDialog(
         SyncStatusPopup,
+    )
+}
+
+@Composable
+private fun HomeTabContent(
+    tabContentState: TabContentState,
+    isSelectingMode: Boolean,
+    selectedMediaSet: Set<MediaItemModel>,
+    selectedGroup: Set<GroupKeyWithParent>,
+    onEvent: (HomeLayoutEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TabContent(
+        state = tabContentState,
+        modifier = modifier,
+        isInSelectingMode = isSelectingMode,
+        selectedMediaItemSet = selectedMediaSet,
+        selectedGroupSet = selectedGroup,
+        onClickHeaderWhenSelecting = { selectedTab, groupKey ->
+            onEvent(HomeLayoutEvent.OnClickHeaderWhenSelecting(selectedTab, groupKey))
+        },
+        onClickMediaItemWhenSelecting = { item ->
+            onEvent(HomeLayoutEvent.OnClickMediaItemWhenSelecting(item))
+        },
     )
 }
