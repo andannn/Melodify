@@ -47,6 +47,9 @@ class MediaBrowserManagerImpl(
         }
 
     override suspend fun connect() {
+        if (_mediaBrowser?.isConnected == true) {
+            return
+        }
         Napier.d(tag = TAG) { "connect: start" }
         _mediaBrowser =
             withTimeout(5000) {

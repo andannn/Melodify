@@ -100,6 +100,7 @@ dependencies {
     implementation(project(":shared:player:impl-android"))
 
     implementation(libs.jetbrains.compose.material3)
+    implementation(libs.jetbrains.material.icons.extended)
 
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.android)

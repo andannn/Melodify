@@ -31,7 +31,7 @@ import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.DesktopWindows
+import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -654,7 +654,7 @@ internal fun QuestVideoControlsBarContent(
                                 modifier = Modifier.size(44.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.DesktopWindows,
+                                    imageVector = Icons.Rounded.CloseFullscreen,
                                     contentDescription = "Switch to Desktop Mode",
                                     tint = Color.White,
                                     modifier = Modifier.size(24.dp),

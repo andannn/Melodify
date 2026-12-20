@@ -7,6 +7,7 @@ package com.andannn.melodify
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.andannn.melodify.core.player.MediaBrowserManager
+import com.andannn.melodify.shared.compose.common.model.MediaBrowserConnectionState
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,19 +19,19 @@ private const val TAG = "MainActivityViewModel"
 class MainActivityViewModel(
     private val mediaBrowserManager: MediaBrowserManager,
 ) : ViewModel() {
-    private val _state = MutableStateFlow<MainUiState>(MainUiState.Init)
+    private val _state = MutableStateFlow<MediaBrowserConnectionState>(MediaBrowserConnectionState.Init)
 
-    val state: StateFlow<MainUiState>
+    val state: StateFlow<MediaBrowserConnectionState>
         get() = _state
 
     init {
         viewModelScope.launch {
             try {
                 mediaBrowserManager.connect()
-                _state.value = MainUiState.Ready
+                _state.value = MediaBrowserConnectionState.Ready
             } catch (e: TimeoutCancellationException) {
                 Napier.d(tag = TAG) { "connect error:  $e" }
-                _state.value = MainUiState.Error(e)
+                _state.value = MediaBrowserConnectionState.Error(e)
             }
         }
     }
@@ -38,14 +39,4 @@ class MainActivityViewModel(
     override fun onCleared() {
         mediaBrowserManager.disConnect()
     }
-}
-
-sealed class MainUiState {
-    data class Error(
-        private val e: Exception,
-    ) : MainUiState()
-
-    data object Ready : MainUiState()
-
-    data object Init : MainUiState()
 }
