@@ -90,6 +90,7 @@ import org.koin.android.ext.android.inject
 private const val TAG = "QuestMainActivity"
 private const val REQUEST_CODE_PERMISSIONS = 1001
 private const val REQUEST_CODE_DELETE_MEDIA = 1002
+private const val OVERLAY_RAYCAST_DISTANCE = 5f
 
 val DEFAULT_FLAT_VIDEO_POSE = Pose(Vector3(0f, 0.15f, 2.5f))
 val DEFAULT_AUDIO_COVER_LOCAL_POSE = Pose(Vector3(0f, 0.12f, 0f))
@@ -578,14 +579,31 @@ class QuestMainActivity : AppSystemActivity() {
         systemManager.registerSystem(
             object : SystemBase() {
                 override fun execute() {
-                    if (!isMediaPlayingFlow.value || isOverlayUiVisibleFlow.value) return
+                    if (!isMediaPlayingFlow.value) return
                     val controllers = Query.where { has(Controller.id) }.eval()
                     for (entity in controllers) {
                         val controller = entity.getComponent<Controller>()
-                        if (controller.isActive &&
-                            (controller.isPressed(ButtonBits.ButtonTriggerL) || controller.isPressed(ButtonBits.ButtonTriggerR))
-                        ) {
+                        if (!controller.isActive) continue
+                        val triggerReleased =
+                            controller.isReleased(ButtonBits.ButtonTriggerL) ||
+                                controller.isReleased(ButtonBits.ButtonTriggerR)
+                        if (!triggerReleased) continue
+
+                        if (!isOverlayUiVisibleFlow.value) {
                             isOverlayUiVisibleFlow.value = true
+                            break
+                        }
+
+                        // Ignore triggers aimed at interactive UI panels so clicking buttons
+                        // or controls does not immediately dismiss the overlay.
+                        val hitEntity =
+                            entity.tryGetComponent<Transform>()?.transform?.let { pose ->
+                                val origin = pose.t
+                                val end = origin + (pose.q * Vector3(0f, 0f, OVERLAY_RAYCAST_DISTANCE))
+                                scene.lineSegmentIntersect(origin, end)?.entity
+                            }
+                        if (hitEntity != libraryPanelEntity && hitEntity != controlsPanelEntity) {
+                            isOverlayUiVisibleFlow.value = false
                             break
                         }
                     }

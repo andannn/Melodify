@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -641,18 +640,6 @@ internal fun QuestVideoControlsBarContent(
                                             Icons.Rounded.VisibilityOff
                                         },
                                     contentDescription = "Toggle Passthrough",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            }
-
-                            IconButton(
-                                onClick = onDismissOverlay,
-                                modifier = Modifier.size(44.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "隐藏控制栏",
                                     tint = Color.White,
                                     modifier = Modifier.size(24.dp),
                                 )
