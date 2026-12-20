@@ -5,6 +5,7 @@
 package com.andannn.melodify.quest
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -428,6 +429,7 @@ class QuestMainActivity : AppSystemActivity() {
                                         onTogglePassthrough = {
                                             isPassthroughEnabledFlow.update { !it }
                                         },
+                                        onSwitchToDesktop = ::switchToDesktopPanel,
                                         onRecenterView = {
                                             recenterViewRequests.tryEmit(Unit)
                                         },
@@ -718,6 +720,34 @@ class QuestMainActivity : AppSystemActivity() {
                 startSyncMediaLibraryIfNeeded()
             }
         }
+    }
+
+    private fun switchToDesktopPanel() {
+        if (connectionState == BrowserConnectionState.Ready) {
+            mediaBrowserManager.mediaBrowser.clearVideoSurface(videoSurface)
+        }
+
+        val appContext = applicationContext
+        val panelIntent =
+            Intent(appContext, QuestPanelActivity::class.java).apply {
+                action = Intent.ACTION_MAIN
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        val pendingPanelIntent =
+            PendingIntent.getActivity(
+                appContext,
+                0,
+                panelIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        val homeIntent =
+            Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra("extra_launch_in_home_pending_intent", pendingPanelIntent)
+            }
+        startActivity(homeIntent)
+        finish()
     }
 
     private fun isPermissionGranted(): Boolean =

@@ -27,6 +27,13 @@
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
+            android:name=".QuestPanelActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true" />
+
+        <activity
             android:name=".QuestMainActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
             android:exported="true"

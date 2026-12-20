@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -142,6 +143,7 @@ fun QuestVideoControlsBar(
     onVideoScaleChange: (Float) -> Unit = {},
     isPassthroughEnabled: Boolean,
     onTogglePassthrough: () -> Unit,
+    onSwitchToDesktop: () -> Unit = {},
     onRecenterView: () -> Unit = {},
     onDismissOverlay: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -212,6 +214,7 @@ fun QuestVideoControlsBar(
             )
         },
         onTogglePassthrough = onTogglePassthrough,
+        onSwitchToDesktop = onSwitchToDesktop,
         onRecenterView = onRecenterView,
         onDismissOverlay = onDismissOverlay,
         modifier = modifier,
@@ -254,6 +257,7 @@ internal fun QuestVideoControlsBarContent(
     onSeekTo: (Float) -> Unit,
     onToggleSpeed: () -> Unit,
     onTogglePassthrough: () -> Unit,
+    onSwitchToDesktop: () -> Unit = {},
     onRecenterView: () -> Unit,
     onDismissOverlay: () -> Unit,
     modifier: Modifier = Modifier,
@@ -640,6 +644,18 @@ internal fun QuestVideoControlsBarContent(
                                             Icons.Rounded.VisibilityOff
                                         },
                                     contentDescription = "Toggle Passthrough",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+
+                            IconButton(
+                                onClick = onSwitchToDesktop,
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DesktopWindows,
+                                    contentDescription = "Switch to Desktop Mode",
                                     tint = Color.White,
                                     modifier = Modifier.size(24.dp),
                                 )
