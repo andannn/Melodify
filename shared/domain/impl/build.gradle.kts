@@ -14,12 +14,13 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            implementation(project(":shared:domain:impl-player-android"))
+            implementation(project(":shared:player:impl-android"))
         }
 
         commonMain.dependencies {
+            api(project(":shared:domain:api"))
+            implementation(project(":shared:player:common"))
             implementation(project(":shared:player:sleep-timer"))
-            implementation(project(":shared:domain:shared"))
             implementation(project(":shared:network:service:lrclib"))
             implementation(project(":shared:datastore"))
             implementation(project(":shared:database"))
