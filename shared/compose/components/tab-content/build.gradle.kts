@@ -17,7 +17,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":shared:compose:usecase"))
             implementation(project(":shared:domain:api"))
-            implementation(project(":shared:compose:popup:dialog:entry:option"))
+            implementation(project(":shared:compose:popup"))
             implementation(libs.coil3.compose)
             implementation(libs.androidx.paging.compose)
         }

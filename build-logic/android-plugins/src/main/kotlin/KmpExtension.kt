@@ -1,10 +1,8 @@
 import com.andanana.melodify.util.libs
-import com.android.build.api.dsl.KotlinMultiplatformAndroidCompilation
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import javax.inject.Inject
 
@@ -18,34 +16,12 @@ abstract class KmpExtension
 
         private var composeEnabled: Boolean = false
 
-        private var isAndroidConfig: Boolean = false
-        private var isDesktopConfig: Boolean = false
-
         init {
             composeEnabled = project.pluginManager.hasPlugin("org.jetbrains.kotlin.plugin.compose")
         }
 
-        fun withDesktopTarget() {
-            isDesktopConfig = true
-
-            project.extensions.configure<KotlinMultiplatformExtension> {
-                jvm()
-                configCommonDependencyIfNeeded()
-
-                if (composeEnabled) {
-                    sourceSets.apply {
-                        jvmTest.dependencies {}
-                    }
-                }
-
-                addJvmTargetIfNeeded()
-            }
-        }
-
         fun withAndroidTarget(config: AndroidConfigParam.() -> Unit = {}) {
             val config = AndroidConfigParam().apply(config)
-
-            isAndroidConfig = true
 
             // AGP config
             project.pluginManager.apply("com.android.kotlin.multiplatform.library")
@@ -71,8 +47,6 @@ abstract class KmpExtension
                         }
                     }
                 }
-
-                addJvmTargetIfNeeded()
 
                 configCommonDependencyIfNeeded()
 
@@ -159,25 +133,6 @@ abstract class KmpExtension
                 commonTest.dependencies {
                     implementation(libs.findLibrary("kotlin.test").get())
                     implementation(libs.findLibrary("kotlinx.coroutines.test").get())
-                }
-            }
-        }
-
-        private fun KotlinMultiplatformExtension.addJvmTargetIfNeeded() {
-            if (isDesktopConfig && isAndroidConfig) {
-                configJvmTarget()
-            }
-        }
-
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        private fun KotlinMultiplatformExtension.configJvmTarget() {
-            applyDefaultHierarchyTemplate {
-                common {
-                    group("jvmAndAndroid") {
-                        withJvm()
-                        // https://github.com/andannn/Melodify/issues/470
-                        withCompilations { it is KotlinMultiplatformAndroidCompilation }
-                    }
                 }
             }
         }

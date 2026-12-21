@@ -14,32 +14,17 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Melodify"
+
 include(":android-app")
+include(":android-ui")
+
 include(":quest-app")
 include(":quest-ui")
 
-include(":mobile-ui:common")
-include(":mobile-ui:app")
-include(":mobile-ui:feature-player")
-include(":mobile-ui:feature-home")
-include(":mobile-ui:feature-library")
-
 include(":shared:compose:resource")
-
 include(":shared:compose:common")
-
-include(":shared:compose:popup:dialog:common")
-include(":shared:compose:popup:dialog:entry:option")
-include(":shared:compose:popup:dialog:entry:sort-rule")
-include(":shared:compose:popup:dialog:entry:alert")
-include(":shared:compose:popup:dialog:entry:sleep-timer")
-include(":shared:compose:popup:dialog:entry:sync")
-include(":shared:compose:popup:dialog:entry:play-list")
-
-include(":shared:compose:popup:snack-bar")
-
+include(":shared:compose:popup")
 include(":shared:compose:usecase")
-
 include(":shared:compose:components:tab")
 include(":shared:compose:components:lyrics")
 include(":shared:compose:components:queue")
@@ -52,16 +37,13 @@ include(":shared:compose:components:tab-management")
 include(":shared:compose:components:tab-selector")
 
 include(":shared:domain:api")
-include(":shared:domain:shared")
 include(":shared:domain:impl")
-include(":shared:domain:impl-player-android")
 
 include(":shared:player:common")
 include(":shared:player:sleep-timer")
 include(":shared:player:impl-android")
 
 include(":shared:datastore")
-
 include(":shared:database")
 
 include(":shared:network:common")
@@ -74,9 +56,3 @@ include(":shared:syncer:scanner:common")
 include(":shared:syncer:scanner:impl-local")
 
 include(":shared:platform")
-
-include(":shared:util:orientation")
-include(":shared:util:immersive")
-include(":shared:util:brightness")
-include(":shared:util:volume")
-include(":shared:util:media-delete")

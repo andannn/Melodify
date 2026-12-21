@@ -27,13 +27,7 @@ kotlin {
 
             implementation(project(":shared:compose:common"))
             implementation(project(":shared:compose:usecase"))
-            implementation(project(":shared:compose:popup:dialog:common"))
-            implementation(project(":shared:compose:popup:dialog:entry:option"))
-            implementation(project(":shared:compose:popup:dialog:entry:sort-rule"))
-            implementation(project(":shared:compose:popup:dialog:entry:alert"))
-            implementation(project(":shared:compose:popup:dialog:entry:sync"))
-            implementation(project(":shared:compose:popup:dialog:entry:play-list"))
-            implementation(project(":shared:compose:popup:snack-bar"))
+            implementation(project(":shared:compose:popup"))
             implementation(project(":shared:compose:components:tab"))
             implementation(project(":shared:compose:components:tab-management"))
             implementation(project(":shared:compose:components:tab-selector"))
@@ -42,7 +36,7 @@ kotlin {
             implementation(project(":shared:compose:components:queue"))
             implementation(project(":shared:compose:components:lyrics"))
             implementation(project(":shared:domain:api"))
-            implementation(project(":shared:util:volume"))
+            implementation(project(":shared:platform"))
         }
     }
 }
