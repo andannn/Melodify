@@ -12,11 +12,17 @@ Retrieve content from MediaStore and play music using Media3.
 </p>
 
 ## Meta Quest
-Runs in 2D Panel mode on Meta Quest, sharing the same playback, library, and sync core with the Android app.
+Supports both 2D Panel and Immersive modes.
 
+### Panel Mode
 <p float="left">
   <img src="screenshot/quest_home.jpg" width="45%" />
   <img src="screenshot/quest_player.jpg" width="45%" />
+</p>
+
+### Immersive Mode
+<p float="left">
+  <img src="screenshot/quest_immersive.jpg" width="45%" />
 </p>
 
 ### Code style
