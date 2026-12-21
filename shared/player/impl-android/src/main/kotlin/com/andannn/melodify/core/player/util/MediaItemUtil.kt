@@ -6,7 +6,6 @@ package com.andannn.melodify.core.player.util
 
 import android.net.Uri
 import android.os.Bundle
-import android.util.Size
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaItem.RequestMetadata
 import androidx.media3.common.MediaMetadata

@@ -68,16 +68,9 @@ abstract class KmpExtension
 
                     if (config.enableDeviceTest) {
                         getByName("androidDeviceTest").dependencies {
-                            implementation(libs.findLibrary("koin.test.junit4").get())
                             implementation(libs.findLibrary("androidx.test.runner").get())
                             implementation(libs.findLibrary("androidx.test.core.ktx").get())
                             implementation(libs.findLibrary("androidx.test.ext.junit").get())
-
-                            if (composeEnabled) {
-                                implementation(libs.findLibrary("espresso.core").get())
-                                implementation(libs.findLibrary("compose.ui.test.manifest").get())
-                                implementation(libs.findLibrary("compose.ui.test.junit4.android").get())
-                            }
                         }
                     }
                 }
@@ -110,10 +103,6 @@ abstract class KmpExtension
                     implementation(libs.findLibrary("navigationevent.compose").get())
                     implementation(libs.findLibrary("jetbrains.material.icons.extended").get())
                     implementation(libs.findLibrary("lifecycle.runtime.compose").get())
-                }
-
-                commonTest.dependencies {
-                    implementation(libs.findLibrary("jetbrains.compose.ui.test").get())
                 }
             }
         }

@@ -9,7 +9,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -25,10 +27,17 @@ actual fun LinerWaveSlider(
     onValueChangeFinished: () -> Unit,
     playing: Boolean,
 ) {
+    val sliderState = rememberSliderState(value = value)
+    LaunchedEffect(value) {
+        if (sliderState.value != value) {
+            sliderState.value = value
+        }
+    }
+
     Slider(
-        modifier = modifier,
-        value = value,
+        state = sliderState,
         onValueChange = onValueChange,
+        modifier = modifier,
         onValueChangeFinished = onValueChangeFinished,
         track = { sliderState ->
             LinearWavyProgressIndicator(

@@ -20,8 +20,6 @@ import melodify.shared.compose.resource.generated.resources.play_next
 import melodify.shared.compose.resource.generated.resources.remove_playlist
 import melodify.shared.compose.resource.generated.resources.sleep_timer
 import org.jetbrains.compose.resources.StringResource
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 
 enum class OptionItem(
     val smpIcon: SmpIcon,

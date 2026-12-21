@@ -103,14 +103,20 @@ private fun CustomVerticalScrollIndicator(
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val state =
-        remember(steps, valueRange) { SliderState(value, steps, onValueChangeFinished, valueRange) }
-    state.onValueChangeFinished = onValueChangeFinished
-    state.onValueChange = onValueChange
+        remember(steps, valueRange) {
+            SliderState(
+                value = value,
+                steps = steps,
+                trackRange = valueRange,
+            )
+        }
     state.value = value
 
     VerticalSlider(
         modifier = modifier,
         state = state,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
         interactionSource = interactionSource,
         track = {
             Spacer(modifier.fillMaxHeight())

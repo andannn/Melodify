@@ -27,7 +27,6 @@ import com.andannn.melodify.quest.ui.QuestVideoStereoMode
 import com.andannn.melodify.quest.ui.isImmersive
 import com.andannn.melodify.shared.compose.common.model.MediaBrowserConnectionState
 import com.andannn.melodify.shared.compose.common.theme.MelodifyTheme
-import com.andannn.melodify.shared.compose.common.widgets.ConnectFailedAlertDialog
 import com.andannn.melodify.util.mediadelete.AndroidMediaFileDeleteHelper
 import com.andannn.melodify.util.volumn.VolumeController
 import com.meta.spatial.compose.ComposeFeature
